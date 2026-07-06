@@ -54,7 +54,8 @@ def generate_launch_description():
     xacro_file   = os.path.join(desc_share, 'urdf', 'pepperbyte.urdf.xacro')
     world        = LaunchConfiguration('world')
     world_path   = PathJoinSubstitution([desc_share, 'worlds', world])
-    human_sdf    = os.path.join(desc_share, 'models', 'human_static', 'model.sdf')
+    person_model = LaunchConfiguration('person_model')
+    human_sdf    = PathJoinSubstitution([desc_share, 'models', person_model, 'model.sdf'])
     robot_sdf    = os.path.join(desc_share, 'models', 'pepperbyte_sim', 'model.sdf')
     yolo_weights = os.path.join(fmp_share, 'yolov8n.pt')
 
@@ -81,6 +82,8 @@ def generate_launch_description():
         DeclareLaunchArgument('person_x', default_value='1.7',
                               description='Person spawn X (m, in front of robot)'),
         DeclareLaunchArgument('person_y', default_value='0.0'),
+        DeclareLaunchArgument('person_model', default_value='human_static',
+                              description='Person model dir: human_static | human | human_walk'),
         DeclareLaunchArgument('follow', default_value='true',
                               description='Run the follow nodes (false = just spawn robot+person, no autonomy)'),
 
@@ -126,21 +129,8 @@ def generate_launch_description():
         # --- Robot is baked into commercial_building.sdf for this test, so it
         #     loads with the world (no dynamic spawn). ---
 
-        # --- Spawn the stationary person ~1.7 m in front of the robot ---
-        TimerAction(
-            period=3.0,
-            actions=[Node(
-                package='ros_gz_sim',
-                executable='create',
-                name='spawn_person',
-                output='screen',
-                arguments=[
-                    '-name', 'human',
-                    '-file', human_sdf,
-                    '-x', person_x, '-y', person_y, '-z', '0.0',
-                ],
-            )],
-        ),
+        # --- Person is baked into commercial_building.sdf (walking actor), so it
+        #     loads with the world for reliable GUI rendering (no dynamic spawn). ---
 
         # --- Follow pipeline (staggered so the bridge/topics come up first) ---
         TimerAction(
