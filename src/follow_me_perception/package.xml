@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>follow_me_perception</name>
+  <version>0.1.0</version>
+  <description>Camera-only follow-me perception for simulation-first Phase 1.</description>
+  <maintainer email="treym@peppermintrobotics.com">trey-peppermint</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <!-- NOTE: person detection prefers YOLOv8 via the `ultralytics` pip package.
+       It is not a rosdep; install with pip. Falls back to color detection if absent. -->
+
+  <test_depend>ament_pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

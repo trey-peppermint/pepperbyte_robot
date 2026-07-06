@@ -1,0 +1,108 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <actor name="human">
+    <pose>0 0 1.0 0 0 3.14159</pose>
+
+    <skin>
+      <filename>../actor_meshes/walk.dae</filename>
+      <scale>1.0</scale>
+    </skin>
+
+    <animation name="standing">
+      <filename>../actor_meshes/stand.dae</filename>
+      <scale>1.0</scale>
+      <interpolate_x>false</interpolate_x>
+    </animation>
+
+    <animation name="walking">
+      <filename>../actor_meshes/walk.dae</filename>
+      <scale>1.0</scale>
+      <interpolate_x>true</interpolate_x>
+    </animation>
+
+    <script>
+      <loop>true</loop>
+      <delay_start>0.0</delay_start>
+      <auto_start>true</auto_start>
+
+      <!-- Phase 1: Face robot (yaw=pi) and stand for 5 seconds -->
+      <trajectory id="0" type="standing">
+        <waypoint>
+          <time>0.0</time>
+          <pose>0 0 1.0 0 0 3.14159</pose>
+        </waypoint>
+        <waypoint>
+          <time>5.0</time>
+          <pose>0 0 1.0 0 0 3.14159</pose>
+        </waypoint>
+      </trajectory>
+
+      <!-- Phase 2: Turn around (yaw=0, facing away from robot) and pause 2s -->
+      <trajectory id="1" type="standing">
+        <waypoint>
+          <time>5.0</time>
+          <pose>0 0 1.0 0 0 3.14159</pose>
+        </waypoint>
+        <waypoint>
+          <time>6.0</time>
+          <pose>0 0 1.0 0 0 0</pose>
+        </waypoint>
+        <waypoint>
+          <time>8.0</time>
+          <pose>0 0 1.0 0 0 0</pose>
+        </waypoint>
+      </trajectory>
+
+      <!-- Phase 3: Walk repeating square (left-handed, 4.57m sides, ~0.3 m/s)
+           Start at (0,0), walk +X, turn left to +Y, turn left to -X, turn left to -Y, back to start
+           Each side: 4.57m at 0.3 m/s = ~15.2s -->
+      <trajectory id="2" type="walking">
+        <!-- Start: walk forward (+X) -->
+        <waypoint>
+          <time>8.0</time>
+          <pose>0 0 1.0 0 0 0</pose>
+        </waypoint>
+        <!-- Corner 1: arrived at +X, facing +X -->
+        <waypoint>
+          <time>23.2</time>
+          <pose>4.57 0 1.0 0 0 0</pose>
+        </waypoint>
+        <!-- Turn left, now face +Y -->
+        <waypoint>
+          <time>24.2</time>
+          <pose>4.57 0 1.0 0 0 1.5708</pose>
+        </waypoint>
+        <!-- Corner 2: arrived at +X,+Y -->
+        <waypoint>
+          <time>39.4</time>
+          <pose>4.57 4.57 1.0 0 0 1.5708</pose>
+        </waypoint>
+        <!-- Turn left, now face -X -->
+        <waypoint>
+          <time>40.4</time>
+          <pose>4.57 4.57 1.0 0 0 3.14159</pose>
+        </waypoint>
+        <!-- Corner 3: arrived at 0,+Y -->
+        <waypoint>
+          <time>55.6</time>
+          <pose>0 4.57 1.0 0 0 3.14159</pose>
+        </waypoint>
+        <!-- Turn left, now face -Y -->
+        <waypoint>
+          <time>56.6</time>
+          <pose>0 4.57 1.0 0 0 -1.5708</pose>
+        </waypoint>
+        <!-- Corner 4: back to start -->
+        <waypoint>
+          <time>71.8</time>
+          <pose>0 0 1.0 0 0 -1.5708</pose>
+        </waypoint>
+        <!-- Turn to face +X again for next loop -->
+        <waypoint>
+          <time>72.8</time>
+          <pose>0 0 1.0 0 0 0</pose>
+        </waypoint>
+      </trajectory>
+    </script>
+  </actor>
+</sdf>

@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<!-- Stationary human actor for PepperByte follow-me sim bring-up.
+     Stands in place facing the robot (yaw=pi) indefinitely so the follow
+     pipeline can be validated (detect -> fuse -> approach -> hold) without
+     the person walking into walls. Swap for models/human (walking) once the
+     basic follow works. Skin/animation meshes are shared with models/human. -->
+<sdf version="1.8">
+  <actor name="human">
+    <pose>0 0 1.0 0 0 3.14159</pose>
+
+    <skin>
+      <filename>../actor_meshes/walk.dae</filename>
+      <scale>1.0</scale>
+    </skin>
+
+    <animation name="standing">
+      <filename>../actor_meshes/stand.dae</filename>
+      <scale>1.0</scale>
+      <interpolate_x>false</interpolate_x>
+    </animation>
+
+    <script>
+      <loop>true</loop>
+      <delay_start>0.0</delay_start>
+      <auto_start>true</auto_start>
+      <trajectory id="0" type="standing">
+        <waypoint>
+          <time>0.0</time>
+          <pose>0 0 1.0 0 0 3.14159</pose>
+        </waypoint>
+        <waypoint>
+          <time>1000.0</time>
+          <pose>0 0 1.0 0 0 3.14159</pose>
+        </waypoint>
+      </trajectory>
+    </script>
+  </actor>
+</sdf>

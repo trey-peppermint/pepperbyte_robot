@@ -1,6 +1,8 @@
 <?xml version="1.0"?>
 <!-- Copyright (c) 2026 Peppermint Robotics. All rights reserved. -->
-<!-- Gazebo Fortress (Ignition) plugin and material tags for PepperByte -->
+<!-- Gazebo Harmonic (gz-sim8) plugin and material tags for PepperByte.
+     Ported from Ignition Fortress: system plugins are gz-sim-* / gz::sim::systems::*.
+     Requires the gz-sim-sensors-system (ogre2) plugin in the world SDF. -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- ================================================================
@@ -8,8 +10,8 @@
        Supports multiple left/right joints natively.
        ================================================================ -->
   <gazebo>
-    <plugin filename="ignition-gazebo-diff-drive-system"
-            name="ignition::gazebo::systems::DiffDrive">
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
 
       <left_joint>front_left_wheel_joint</left_joint>
       <left_joint>rear_left_wheel_joint</left_joint>
@@ -21,11 +23,10 @@
 
       <topic>/cmd_vel</topic>
       <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf_gz</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>base_footprint</child_frame_id>
-
-      <publish_odom>true</publish_odom>
-      <publish_odom_tf>true</publish_odom_tf>
+      <odom_publish_frequency>30</odom_publish_frequency>
 
     </plugin>
   </gazebo>
@@ -34,11 +35,12 @@
        Joint state publisher — publishes /joint_states for RSP TF tree
        ================================================================ -->
   <gazebo>
-    <plugin filename="ignition-gazebo-joint-state-publisher-system"
-            name="ignition::gazebo::systems::JointStatePublisher">
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
       <topic>/joint_states</topic>
     </plugin>
   </gazebo>
+
 
   <!-- ================================================================
        GPU LiDAR sensor — RPLidar stand-in
@@ -148,6 +150,28 @@
   </gazebo>
 
   <gazebo reference="camera_link">
+    <!-- RGB camera — OAK-D stand-in for person-following perception.
+         FOV set to ~69 deg (1.204 rad) to approximate the real OAK-D so that
+         camera_hfov tuning in sim transfers to hardware. Requires the
+         ignition-gazebo-sensors-system (ogre2) plugin in the world SDF. -->
+    <sensor name="camera" type="camera">
+      <topic>/camera</topic>
+      <update_rate>15</update_rate>
+      <camera>
+        <horizontal_fov>1.204</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>100</far>
+        </clip>
+      </camera>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+    </sensor>
     <material>
       <ambient>0.1 0.1 0.1 1</ambient>
       <diffuse>0.1 0.1 0.1 1</diffuse>
