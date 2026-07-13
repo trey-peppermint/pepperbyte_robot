@@ -77,8 +77,9 @@ def generate_launch_description():
     return LaunchDescription(egl_env + [
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument(
-            'world', default_value='commercial_building.sdf',
-            description='World SDF filename under pepperbyte_description/worlds'),
+            'world', default_value='follow_world.sdf',
+            description='World SDF filename under pepperbyte_description/worlds '
+                        '(follow_world.sdf = open arena; commercial_building.sdf = walled store)'),
         DeclareLaunchArgument('headless', default_value='false',
                               description='Run Gazebo without the GUI (server only)'),
         DeclareLaunchArgument('rviz', default_value='false',
