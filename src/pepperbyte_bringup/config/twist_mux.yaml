@@ -5,13 +5,8 @@ twist_mux:
         topic: nav_vel
         timeout: 0.5
         priority: 10
-      follow:
-        topic: follow_vel
-        timeout: 0.5
-        priority: 15
       joystick:
         topic: joy_vel
         timeout: 0.5
         priority: 20
-    # Priority: joystick (20) > person-follow (15) > Nav2 (10)
-    # Operator joystick always overrides autonomous follow, which overrides Nav2.
+    # Joystick (priority 20) overrides Nav2 (priority 10)
