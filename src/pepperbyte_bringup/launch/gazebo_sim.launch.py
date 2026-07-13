@@ -22,7 +22,11 @@
 
 import os
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    SetEnvironmentVariable,
+)
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (
@@ -56,7 +60,21 @@ def generate_launch_description():
         'launch', 'gz_sim.launch.py',
     )
 
-    return LaunchDescription([
+    # Force NVIDIA's EGL vendor for the render engine. On this hybrid/Optimus
+    # workstation Gazebo otherwise picks Mesa's EGL, which can't drive the NVIDIA
+    # card and crashes render-engine init ("driver (null)") — taking down the
+    # server (camera/gpu_lidar sensors) before the GUI can show. Guarded on the
+    # vendor file so this is a no-op on machines without NVIDIA (e.g. the Jetson).
+    nvidia_egl = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json'
+    egl_env = []
+    if os.path.exists(nvidia_egl):
+        egl_env = [
+            SetEnvironmentVariable('__EGL_VENDOR_LIBRARY_FILENAMES', nvidia_egl),
+            SetEnvironmentVariable('__NV_PRIME_RENDER_OFFLOAD', '1'),
+            SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia'),
+        ]
+
+    return LaunchDescription(egl_env + [
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument(
             'world', default_value='commercial_building.sdf',
